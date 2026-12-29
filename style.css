@@ -69,11 +69,6 @@ dialog h2{margin-top:0;font-size:22px}
 dialog input,dialog select{background:var(--bg)}
 dialog::backdrop{background:#0b0c1480}
 .card input,.card select{background:var(--bg)}
-.switch{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:15px}
-.switch small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
-.card .switch input{appearance:none;flex:none;width:52px;height:32px;min-height:0;margin:0;padding:0;border:0;border-radius:99px;background:var(--line);cursor:pointer;position:relative}
-.switch input::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0004;transition:left .15s}
-.card .switch input:checked{background:var(--accent)}.switch input:checked::after{left:23px}
 .error{color:var(--bad);font-size:14px;min-height:20px}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:536px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:5}
 #toast[hidden]{display:none}

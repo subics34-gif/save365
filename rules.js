@@ -33,10 +33,6 @@
     if (e.type === 'number') {
       if (!whole(e.amount, COUNT)) return 'Choose a number from 1 to 365.';
       if (others.some(x => x.type === 'number' && x.amount === e.amount)) return `Number ${e.amount} is already collected.`;
-      // Entries already on a date stay editable after the setting is switched off.
-      const moved = s.entries.find(x => x.id === e.id)?.date !== e.date;
-      if (!s.settings.multiPerDay && moved && sameDay.some(x => x.type === 'number'))
-        return 'You already collected a number on that date. To collect more, switch on "More than one number a day" in Settings.';
     }
     if (e.type === 'custom') {
       if (!whole(e.amount, 1e8)) return 'Enter a whole rupee amount above 0.';
@@ -120,7 +116,7 @@
     const { mission, entries, settings } = b.data;
     if (!mission || !isDate(mission.start) || !Array.isArray(entries)) throw new Error('The backup is incomplete.');
     const state = { mission: { start: mission.start }, entries: [], seen: [],
-      settings: { theme: settings?.theme === 'dark' ? 'dark' : 'light', weekStart: [0, 1, 2, 3, 4, 5, 6].includes(settings?.weekStart) ? settings.weekStart : 1, multiPerDay: true } };
+      settings: { theme: settings?.theme === 'dark' ? 'dark' : 'light', weekStart: [0, 1, 2, 3, 4, 5, 6].includes(settings?.weekStart) ? settings.weekStart : 1 } };
     const order = { zero: 0, number: 1, custom: 1, recovery: 2 }, ids = new Set();
     [...entries].sort((x, y) => order[x?.type] - order[y?.type]).forEach(x => {
       if (!x || typeof x.id !== 'string' || !/^[\w-]{1,64}$/.test(x.id) || ids.has(x.id)) throw new Error('The backup has a damaged entry.');
@@ -132,7 +128,6 @@
       if (err) throw new Error(`Backup rejected (${String(x.date).slice(0, 10)}): ${err}`);
       state.entries.push(e);
     });
-    state.settings.multiPerDay = settings?.multiPerDay === true;
     state.seen = achievements(state).filter(a => a.done).map(a => a.id);
     return { state, exportedAt: String(b.exportedAt || '').slice(0, 10) };
   }

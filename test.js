@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert');
 const R = require('./rules.js');
 const TODAY = '2028-03-31';
-const fresh = () => ({ mission: { start: '2028-01-15' }, entries: [], settings: { multiPerDay: true } });
+const fresh = () => ({ mission: { start: '2028-01-15' }, entries: [], settings: {} });
 let n = 0;
 function add(s, e) {
   e = { id: 'e' + ++n, ...e };
@@ -82,19 +82,4 @@ test('backup round trip and rejection', () => {
   s.entries.push({ id: 'dup', type: 'zero', date: '2028-02-09' });
   assert.throws(() => R.parseBackup(file(s), TODAY), /rejected/);
   assert.throws(() => R.parseBackup('nope', TODAY), /JSON/);
-});
-
-test('one number a day unless the setting allows more', () => {
-  const s = fresh(); s.settings.multiPerDay = false;
-  assert.equal(add(s, { id: 'a', type: 'number', amount: 5, date: '2028-02-01' }), '');
-  assert.match(add(s, { type: 'number', amount: 6, date: '2028-02-01' }), /Settings/);
-  assert.equal(add(s, { type: 'custom', amount: 50, date: '2028-02-01' }), '');
-  assert.equal(add(s, { type: 'number', amount: 6, date: '2028-02-02' }), '');
-  s.settings.multiPerDay = true;
-  assert.equal(add(s, { id: 'c', type: 'number', amount: 7, date: '2028-02-01' }), '');
-  s.settings.multiPerDay = false;
-  assert.equal(R.validate(s, { id: 'c', type: 'number', amount: 8, date: '2028-02-01' }, TODAY), '');
-  assert.match(R.validate(s, { id: 'c', type: 'number', amount: 7, date: '2028-02-02' }, TODAY), /already collected a number/);
-  const back = R.parseBackup(JSON.stringify({ app: 'SAVE365', version: 1, data: s }), TODAY).state;
-  assert.deepEqual([back.entries.length, back.settings.multiPerDay], [4, false]);
 });

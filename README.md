@@ -9,9 +9,6 @@ Offline 365-day savings challenge (installable web app). No build step, no depen
    - iPhone: Safari → Share → Add to Home Screen.
    - Android: Chrome menu → Install app.
 
-## Settings
-- **More than one number a day** is off by default.
-
 ## Develop
 - Test the rules: `node --test`
 - Run locally: `python3 -m http.server` and open http://localhost:8000
