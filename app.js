@@ -242,11 +242,12 @@ function settings() {
   return `<h2>Preferences</h2><div class="card pad">
     <label>Theme<select id="theme"><option value="light">Light</option><option value="dark" ${state.settings.theme === 'dark' ? 'selected' : ''}>Dark</option></select></label>
     <label>Week starts on<select id="weekstart">${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map((d, i) => `<option value="${i}" ${state.settings.weekStart === i ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
+    <label class="switch"><span>More than one number a day<small>Off means one number for each date</small></span><input type="checkbox" role="switch" id="multi" ${state.settings.multiPerDay ? 'checked' : ''}></label>
     <p class="mute">Currency: Indian rupee (₹)</p><button data-act="start">Change mission start date</button></div>
   <h2>Backup</h2><div class="card pad"><p class="mute">Your data is only on this device. Back it up often.</p>
     <div class="two"><button class="primary" data-act="export">Export backup</button><button data-act="import">Import backup</button></div>
     <p><button data-act="csv">Export history as CSV</button></p><input type="file" id="file" accept=".json,application/json" hidden></div>
-  <h2>Rules</h2><div class="card pad"><p>Collect numbers 1–365 once each, in any order, as many per day as you like. The target is ${inr(R.TARGET)}.</p>
+  <h2>Rules</h2><div class="card pad"><p>Collect numbers 1–365 once each, in any order, ${state.settings.multiPerDay ? 'as many per day as you like' : 'one per day'}. The target is ${inr(R.TARGET)}.</p>
     <p>Each calendar month allows one Zero Savings Day and two custom amounts.</p>
     <p>A Zero Savings Day needs a double pay (two amounts, ₹1–365 each) within ${R.RECOVERY_DAYS} days after it. Custom and double pay money does not collect numbers.</p></div>
   <button class="danger" data-act="reset" class="wide">Reset mission</button>`;
@@ -335,6 +336,7 @@ view.addEventListener('change', ev => {
   if (id === 'type') { typeFilter = value; render(); }
   if (id === 'month') { monthFilter = value; render(); }
   if (id === 'theme') apply(s => s.settings.theme = value, 'Theme changed.');
+  if (id === 'multi') { const on = ev.target.checked; apply(s => s.settings.multiPerDay = on, on ? 'You can now collect more than one number a day.' : 'Limit set to one number a day.'); }
   if (id === 'weekstart') apply(s => s.settings.weekStart = +value, 'Week start changed.');
   if (id === 'file' && ev.target.files[0]) { importFile(ev.target.files[0]); ev.target.value = ''; }
 });
